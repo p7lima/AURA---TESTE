@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Aura - Óleo Capilar Premium. Uma fórmula especial para nutrir, alinhar e revelar a beleza natural dos fios.">
+    <meta property="og:title" content="Aura - Óleo Capilar Premium">
+    <meta property="og:description" content="Aura - Óleo Capilar Premium. Uma fórmula especial para nutrir, alinhar e revelar a beleza natural dos fios.">
+    <meta property="og:type" content="website">
+    <title>Aura - Óleo Capilar Premium</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;1,400&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Scripts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#F8F8F5',
+                            dark: '#1A1A1A',
+                            accent: '#D4AF37',
+                            gray: '#8C8C8C',
+                            green: '#131A15',
+                            'green-light': '#1A241C'
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* SCROLLBAR & SELECTION */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #1A1A1A; }
+        ::-webkit-scrollbar-thumb { background: #D4AF37; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b8952b; }
+        ::selection { background: #D4AF37; color: #fff; }
+
+        /* PROGRESS BAR */
+        #scroll-progress {
+            position: fixed; top: 0; left: 0; width: 0%; height: 2px;
+            background: linear-gradient(90deg, transparent, #D4AF37);
+            z-index: 9999; transition: width 0.1s; pointer-events: none;
+        }
+
+        /* TEXT OUTLINE & NOISE */
+        .text-outline { color: transparent; -webkit-text-stroke: 1px #1A1A1A; }
+        .text-outline-light { color: transparent; -webkit-text-stroke: 1px #D4AF37; }
+        
+        .bg-noise {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* GRIDS & LINES */
+        .bg-grid-pattern {
+            background-size: 40px 40px;
+            background-image:
+                linear-gradient(to right, rgba(26, 26, 26, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(26, 26, 26, 0.03) 1px, transparent 1px);
+        }
+        .grid-lines::before, .grid-lines::after {
+            content: ''; position: absolute; top: 0; bottom: 0; width: 1px;
+            background: rgba(0,0,0,0.03); z-index: 0; pointer-events: none;
+        }
+        .grid-lines::before { left: 33.33%; }
+        .grid-lines::after { right: 33.33%; }
+
+        /* MARQUEE ANIMATION */
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .animate-marquee { display: flex; width: max-content; animation: marquee 30s linear infinite; }
+
+        /* AURA SYSTEM: TEXT REVEAL */
+        .text-reveal-wrapper { overflow: hidden; display: inline-block; vertical-align: bottom; }
+        .text-reveal-content { display: block; transform: translateY(110%); }
+
+        /* AURA SYSTEM: FLASHLIGHT DARK CARD */
+        .flashlight-dark-card { position: relative; overflow: hidden; }
+        .flashlight-dark-card::before {
+            content: ""; position: absolute; inset: 0px;
+            background: radial-gradient(600px circle at var(--mouse-x, 0) var(--mouse-y, 0), rgba(212, 175, 55, 0.1), transparent 40%);
+            opacity: 0; transition: opacity 0.5s; pointer-events: none; z-index: 2;
+        }
+        .flashlight-dark-card:hover::before { opacity: 1; }
+
+        /* GSAP BASE CLASSES */
+        .gsap-reveal { opacity: 0; transform: translateY(20px); }
+        .gsap-scale { transform: scale(1.05); }
+
+        /* 3D TILT EFFECT */
+        .tilt-wrapper { perspective: 1000px; }
+        .tilt-element { transition: transform 0.1s ease; transform-style: preserve-3d; }
+    </style>
+</head>
+<body class="bg-brand-light text-brand-dark antialiased">
+
+    <!-- Scroll Progress Bar -->
+    <div id="scroll-progress"></div>
+
+    <!-- 01. HERO SECTION -->
+    <section class="relative w-full h-[85dvh] lg:h-screen overflow-hidden flex flex-col justify-between grid-lines" id="hero-section">
+        
+        <!-- Video Wrapper for Parallax -->
+        <div id="video-wrapper" class="absolute inset-0 w-full h-full z-0 origin-center">
+            <video id="hero-video" src="./assets/videos/1.0.mp4" autoplay loop muted playsinline class="w-full h-full object-cover object-[65%_center] lg:object-center gsap-scale"></video>
+            <div class="absolute inset-0 bg-[#EFEFEA] z-[-1]"></div>
+            <div class="absolute inset-0 bg-brand-light/70 lg:hidden z-[1] pointer-events-none"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-brand-light via-brand-light/40 45% to-transparent 65% hidden lg:block z-[1] pointer-events-none"></div>
+            <div class="absolute inset-0 bg-noise z-[2] mix-blend-multiply"></div>
+        </div>
+
+        <header class="relative z-10 w-full px-6 py-6 lg:py-8 lg:px-12 flex justify-between items-center gsap-reveal" id="header">
+            <div class="text-2xl font-display font-medium tracking-widest uppercase">Aura.</div>
+            <nav class="hidden lg:flex space-x-12 text-xs font-sans tracking-[0.2em] uppercase text-brand-gray">
+                <a href="#formula" class="hover:text-brand-dark transition-colors duration-300 relative group">
+                    Fórmula <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-brand-dark group-hover:w-full transition-all duration-300"></span>
+                </a>
+                <a href="#desejo" class="hover:text-brand-dark transition-colors duration-300 relative group">
+                    Resultado <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-brand-dark group-hover:w-full transition-all duration-300"></span>
+                </a>
+                <a href="#acao" class="text-brand-accent hover:text-brand-dark transition-colors duration-300 relative group">
+                    Comprar <span class="absolute -bottom-2 left-0 w-0 h-[1px] bg-brand-accent group-hover:w-full transition-all duration-300"></span>
+                </a>
+            </nav>
+            <a href="#acao" class="text-2xl hover:text-brand-accent hover:-translate-y-1 transition-all duration-300" aria-label="Comprar">
+                <iconify-icon icon="ph:shopping-bag-light"></iconify-icon>
+            </a>
+        </header>
+
+        <main class="relative z-10 flex-1 w-full px-6 lg:px-12 flex flex-col justify-center max-w-[1440px] mx-auto pointer-events-none">
+            <div class="max-w-2xl pointer-events-auto">
+                <h1 class="text-5xl md:text-6xl lg:text-[5.5rem] font-display font-light leading-[1.1] lg:leading-[1.05] tracking-tight mb-8" id="headline">
+                    <span class="block overflow-hidden pb-1 lg:pb-2"><span class="block word">O óleo capilar</span></span>
+                    <span class="block overflow-hidden pb-1 lg:pb-2"><span class="block word text-outline font-serif italic text-4xl md:text-5xl lg:text-[5rem]">que transforma</span></span>
+                    <span class="block overflow-hidden pb-1 lg:pb-2"><span class="block word">brilho, toque</span></span>
+                    <span class="block overflow-hidden pb-1 lg:pb-2"><span class="block word text-brand-gray font-medium">e movimento.</span></span>
+                </h1>
+                <p class="text-sm md:text-base text-brand-gray font-sans max-w-md mb-10 lg:mb-12 leading-relaxed gsap-reveal" id="subheadline">
+                    Uma fórmula especial para nutrir, alinhar e revelar a beleza natural dos fios com acabamento leve, luminoso e sofisticado.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 lg:gap-5 gsap-reveal" id="buttons">
+                    <a href="#acao" class="group relative px-8 py-4 bg-brand-dark text-white font-sans text-xs tracking-[0.2em] uppercase overflow-hidden transition-colors text-center w-full sm:w-auto inline-block">
+                        <span class="relative z-10 group-hover:text-brand-dark transition-colors duration-500">Comprar agora</span>
+                        <div class="absolute inset-0 bg-brand-light transform scale-y-0 origin-bottom group-hover:scale-y-100 transition-transform duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] z-0"></div>
+                    </a>
+                </div>
+            </div>
+        </main>
+
+        <div class="absolute right-12 top-1/2 transform -translate-y-1/2 flex flex-col items-center gap-8 z-10 hidden lg:flex gsap-reveal" id="side-details">
+            <span class="text-[10px] font-mono tracking-[0.3em] text-brand-gray rotate-90 origin-center whitespace-nowrap mb-6">TEC. COSMÉTICA</span>
+            <div class="w-[1px] h-24 bg-brand-dark/10 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1/2 bg-brand-dark animate-[transform_2s_infinite]"></div>
+            </div>
+            <span class="text-sm font-display font-medium text-brand-dark">01</span>
+        </div>
+
+        <footer class="relative z-10 w-full px-6 py-6 lg:py-8 lg:px-12 flex justify-between items-end gsap-reveal" id="bottom-text">
+            <div class="text-[10px] md:text-xs font-mono tracking-[0.2em] text-brand-gray uppercase flex items-center gap-3">
+                <iconify-icon icon="ph:mouse-simple-light" class="text-lg animate-bounce"></iconify-icon>
+                <span class="hidden sm:inline">Scroll to explore</span>
+                <span class="sm:hidden">Explore</span>
+            </div>
+            <div class="text-[10px] md:text-xs font-mono tracking-[0.2em] text-brand-dark border border-brand-dark/10 px-3 py-1 rounded-full">VOL. 120ML</div>
+        </footer>
+    </section>
+
+    <!-- MARQUEE DIVIDER -->
+    <div class="border-y border-brand-dark/10 bg-white/80 backdrop-blur-md py-4 overflow-hidden relative z-20 shadow-sm">
+        <div class="animate-marquee whitespace-nowrap flex items-center">
+            <span class="mx-8 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gray">Bio-Mimética Capilar</span>
+            <span class="mx-8 text-[10px] text-brand-accent">✦</span>
+            <span class="mx-8 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gray">Definição Arquitetônica</span>
+            <span class="mx-8 text-[10px] text-brand-accent">✦</span>
+            <span class="mx-8 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gray">Infusão Lipídica</span>
+            <span class="mx-8 text-[10px] text-brand-accent">✦</span>
+            <span class="mx-8 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gray">Controle de Porosidade</span>
+            <span class="mx-8 text-[10px] text-brand-accent">✦</span>
+            <!-- Repetição -->
+            <span class="mx-8 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gray">Bio-Mimética Capilar</span>
+            <span class="mx-8 text-[10px] text-brand-accent">✦</span>
+            <span class="mx-8 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gray">Definição Arquitetônica</span>
+            <span class="mx-8 text-[10px] text-brand-accent">✦</span>
+            <span class="mx-8 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gray">Infusão Lipídica</span>
+            <span class="mx-8 text-[10px] text-brand-accent">✦</span>
+            <span class="mx-8 text-[10px] font-mono uppercase tracking-[0.2em] text-brand-gray">Controle de Porosidade</span>
+            <span class="mx-8 text-[10px] text-brand-accent">✦</span>
+        </div>
+    </div>
+
+    <!-- 02. SESSÃO POLIDA (Fórmula/Ciência) -->
+    <section id="formula" class="relative w-full min-h-screen bg-brand-light py-20 lg:py-32 px-6 lg:px-12 bg-grid-pattern border-b border-brand-dark/10 overflow-hidden">
+        
+        <div class="absolute top-[-10%] right-[-10%] w-[500px] h-[500px] bg-gradient-to-br from-white to-transparent rounded-full blur-3xl opacity-60 pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-gradient-to-tr from-[#EFEFEA] to-transparent rounded-full blur-3xl opacity-80 pointer-events-none animate-float"></div>
+        <div class="absolute inset-0 bg-noise z-0 mix-blend-multiply pointer-events-none opacity-40"></div>
+
+        <div class="max-w-[1440px] mx-auto relative z-10">
+            
+            <div class="flex items-center gap-4 mb-12 lg:mb-24 s2-fade">
+                <div class="w-8 h-8 bg-brand-dark text-white flex items-center justify-center rounded-sm shadow-lg shadow-brand-dark/20">
+                    <iconify-icon icon="solar:dna-linear" class="text-lg"></iconify-icon>
+                </div>
+                <span class="text-[10px] font-mono tracking-[0.3em] text-brand-dark uppercase">02. A Ciência</span>
+                <div class="h-[1px] w-12 lg:w-32 bg-gradient-to-r from-brand-dark/20 to-transparent"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24 items-center">
+                
+                <div class="lg:col-span-7 flex flex-col justify-center order-2 lg:order-1 relative z-20">
+                    
+                    <h2 class="text-4xl md:text-5xl lg:text-6xl font-display font-light leading-[1.1] tracking-tight mb-8">
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content s2-title-line">Engenharia capilar</span></span><br class="hidden sm:block">
+                        <span class="text-reveal-wrapper"><span class="text-reveal-content s2-title-line">exclusiva para</span></span><br>
+                        <span class="text-reveal-wrapper pt-2"><span class="text-reveal-content s2-title-line text-outline font-serif italic text-5xl md:text-6xl lg:text-7xl text-brand-dark">mulheres cacheadas.</span></span>
+                    </h2>
+
+                    <p class="text-sm lg:text-base text-brand-gray font-sans max-w-xl mb-12 leading-relaxed s2-fade">
+                        Esqueça os óleos convencionais que apenas mascaram o ressecamento superficial. Desenvolvemos uma <strong class="text-brand-dark font-medium">formulação bio-mimética</strong> de alta performance que reconstrói a barreira lipídica estrutural dos fios.
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 lg:gap-8 s2-cards-container">
+                        <div class="s2-card p-6 lg:p-8 bg-white/40 backdrop-blur-md border border-brand-dark/10 hover:border-brand-dark/30 hover:bg-white/80 hover:-translate-y-2 transition-all duration-500 group rounded-sm relative overflow-hidden pointer-events-auto shadow-sm hover:shadow-xl">
+                            <div class="absolute inset-0 bg-gradient-to-br from-brand-dark/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                            <div class="w-10 h-10 rounded-full bg-brand-light border border-brand-dark/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
+                                <iconify-icon icon="solar:layers-minimalistic-linear" class="text-xl text-brand-dark"></iconify-icon>
+                            </div>
+                            <span class="text-[10px] font-mono tracking-[0.2em] text-brand-gray mb-2 block">01 // ESTRUTURA</span>
+                            <h3 class="text-lg font-display font-medium text-brand-dark mb-3">Definição Arquitetônica</h3>
+                            <p class="text-sm text-brand-gray font-sans leading-relaxed group-hover:text-brand-dark/80 transition-colors">
+                                Sincronização e memória de forma avançada. Cachos alinhados e protegidos contra a umidade com ação antifrizz longa.
+                            </p>
+                        </div>
+
+                        <div class="s2-card p-6 lg:p-8 bg-white/40 backdrop-blur-md border border-brand-dark/10 hover:border-brand-dark/30 hover:bg-white/80 hover:-translate-y-2 transition-all duration-500 group rounded-sm relative overflow-hidden pointer-events-auto shadow-sm hover:shadow-xl">
+                            <div class="absolute inset-0 bg-gradient-to-br from-brand-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                            <div class="w-10 h-10 rounded-full bg-brand-light border border-brand-dark/10 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
+                                <iconify-icon icon="ph:drop-light" class="text-xl text-brand-dark"></iconify-icon>
+                            </div>
+                            <span class="text-[10px] font-mono tracking-[0.2em] text-brand-gray mb-2 block">02 // NUTRIÇÃO</span>
+                            <h3 class="text-lg font-display font-medium text-brand-dark mb-3">Infusão Lipídica</h3>
+                            <p class="text-sm text-brand-gray font-sans leading-relaxed group-hover:text-brand-dark/80 transition-colors">
+                                Concentrado botânico biocompatível. Devolve a reflexão máxima de luz e toque de seda de forma imediata, sem pesar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Imagem com Detalhes UI (3D Tilt) -->
+                <div class="lg:col-span-5 relative w-full aspect-[4/5] lg:aspect-[3/4] flex items-center justify-center order-1 lg:order-2 z-10 s2-image-container tilt-wrapper">
+                    
+                    <div class="absolute top-8 -left-6 z-30 bg-white/90 backdrop-blur-md px-4 py-3 border border-brand-dark/10 rounded-sm shadow-xl s2-badge tilt-element transform translate-z-20">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <div>
+                                <span class="block text-[8px] uppercase font-mono text-brand-gray tracking-wider">Absorção</span>
+                                <span class="block text-sm font-display font-medium">Imediata</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-full rounded-sm overflow-hidden relative group shadow-2xl shadow-brand-dark/20 border border-white/80 s2-image-wrapper tilt-element" id="tilt-image">
+                        <div class="absolute inset-0 bg-brand-dark/10 mix-blend-multiply opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none z-10"></div>
+                        <img src="./assets/images/foto22.jpeg" alt="Ciência Capilar Aura - Óleo Capilar" id="s2-img" class="w-full h-full object-cover relative z-0 scale-110">
+                    </div>
+                    
+                    <div class="absolute -bottom-6 right-8 z-30 bg-brand-dark text-white px-5 py-4 border border-brand-dark/10 rounded-sm shadow-xl flex items-center gap-4 s2-badge delay-100 tilt-element transform translate-z-30">
+                        <iconify-icon icon="solar:shield-check-linear" class="text-2xl text-brand-accent"></iconify-icon>
+                        <div>
+                            <span class="text-[9px] font-mono tracking-[0.2em] uppercase text-brand-gray block mb-1">Proteção</span>
+                            <span class="text-sm font-display font-medium">Bio-Mimética</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 03. SESSÃO DE DESEJO (Verde Botânico Profundo) -->
+    <section id="desejo" class="relative w-full min-h-screen bg-brand-green py-24 lg:py-32 px-6 lg:px-12 text-brand-light overflow-hidden border-t border-brand-accent/10">
+        
+        <!-- Background Effects & Orbs -->
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' viewBox=\'0 0 40 40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M0 0h40v40H0V0zm1 1h38v38H1V1z\' fill=\'%23ffffff\' fill-opacity=\'0.02\' fill-rule=\'evenodd\'/%3E%3C/svg%3E')] pointer-events-none z-0"></div>
+        <div class="absolute inset-0 bg-noise z-[1] mix-blend-overlay opacity-[0.15] pointer-events-none"></div>
+        <div class="absolute top-[-10%] right-[-10%] w-[700px] h-[700px] bg-gradient-to-br from-brand-accent/10 to-transparent rounded-full blur-[120px] pointer-events-none z-0 animate-float"></div>
+        <div class="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] bg-gradient-to-tr from-[#1A241C] to-transparent rounded-full blur-[100px] pointer-events-none z-0 animate-float" style="animation-delay: -3s;"></div>
+
+        <div class="max-w-[1440px] mx-auto relative z-10">
+            
+            <div class="flex items-center gap-4 mb-16 lg:mb-24 s3-fade">
+                <div class="w-8 h-8 border border-brand-accent/20 bg-brand-accent/5 text-brand-accent flex items-center justify-center rounded-sm backdrop-blur-sm shadow-[0_0_15px_rgba(212,175,55,0.15)]">
+                    <iconify-icon icon="solar:leaf-linear" class="text-lg"></iconify-icon>
+                </div>
+                <span class="text-[10px] font-mono tracking-[0.3em] text-[#8C9C90] uppercase">03. O Resultado</span>
+                <div class="h-[1px] w-12 lg:w-32 bg-gradient-to-r from-brand-accent/20 to-transparent"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24">
+                
+                <div class="lg:col-span-5 relative">
+                    <div class="lg:sticky lg:top-32">
+                        <h2 class="text-4xl md:text-5xl lg:text-6xl font-display font-light leading-[1.1] tracking-tight mb-8">
+                            <span class="text-reveal-wrapper"><span class="text-reveal-content s3-title-line text-outline-light">O fim da</span></span><br>
+                            <span class="text-reveal-wrapper"><span class="text-reveal-content s3-title-line">porosidade.</span></span><br>
+                            <span class="text-reveal-wrapper pt-2"><span class="text-reveal-content s3-title-line font-serif italic text-brand-accent text-5xl md:text-6xl lg:text-7xl">O início do movimento.</span></span>
+                        </h2>
+                        <p class="text-sm lg:text-base text-[#A3B1A6] font-sans max-w-md mb-10 leading-relaxed s3-fade">
+                            A verdadeira sofisticação não está em esconder falhas, mas em curar a estrutura. Cada gota do nosso óleo entrega a dosagem exata de lipídios para selar cutículas abertas, devolvendo a integridade natural dos fios.
+                        </p>
+                        
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 flex flex-col gap-4 mt-12 lg:mt-0">
+                    <!-- Cards Flashlight -->
+                    <div class="s3-card flashlight-dark-card group border border-brand-accent/10 bg-brand-green-light/80 backdrop-blur-md rounded-sm p-6 lg:p-8 cursor-pointer transition-all duration-500 hover:border-brand-accent/40 shadow-lg">
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-[10px] font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded-sm">01</span>
+                                    <h3 class="text-2xl lg:text-3xl font-display font-light text-white group-hover:translate-x-2 transition-transform duration-300">Selagem de Alto Brilho</h3>
+                                </div>
+                                <iconify-icon icon="solar:arrow-right-up-linear" class="text-2xl text-[#8C9C90] group-hover:text-brand-accent transition-colors duration-300"></iconify-icon>
+                            </div>
+                            <div class="h-0 overflow-hidden group-hover:h-auto opacity-0 group-hover:opacity-100 transition-all duration-500 pl-12 lg:pl-14">
+                                <p class="text-sm text-[#A3B1A6] font-sans max-w-lg leading-relaxed mt-2 pb-2">Cria um filme protetor invisível que reflete a luz intensamente. A aspereza desaparece, dando lugar a uma superfície polida e macia ao toque.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="s3-card flashlight-dark-card group border border-brand-accent/10 bg-brand-green-light/80 backdrop-blur-md rounded-sm p-6 lg:p-8 cursor-pointer transition-all duration-500 hover:border-brand-accent/40 shadow-lg">
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-[10px] font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded-sm">02</span>
+                                    <h3 class="text-2xl lg:text-3xl font-display font-light text-white group-hover:translate-x-2 transition-transform duration-300">Definição Sem Peso</h3>
+                                </div>
+                                <iconify-icon icon="solar:arrow-right-up-linear" class="text-2xl text-[#8C9C90] group-hover:text-brand-accent transition-colors duration-300"></iconify-icon>
+                            </div>
+                            <div class="h-0 overflow-hidden group-hover:h-auto opacity-0 group-hover:opacity-100 transition-all duration-500 pl-12 lg:pl-14">
+                                <p class="text-sm text-[#A3B1A6] font-sans max-w-lg leading-relaxed mt-2 pb-2">Esqueça óleos densos que "derrubam" o cabelo. Nossa estrutura molecular penetra no fio, mantendo o balanço e a memória da curvatura intactos.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="s3-card flashlight-dark-card group border border-brand-accent/10 bg-brand-green-light/80 backdrop-blur-md rounded-sm p-6 lg:p-8 cursor-pointer transition-all duration-500 hover:border-brand-accent/40 shadow-lg">
+                        <div class="relative z-10">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-[10px] font-mono text-brand-accent bg-brand-accent/10 px-2 py-1 rounded-sm">03</span>
+                                    <h3 class="text-2xl lg:text-3xl font-display font-light text-white group-hover:translate-x-2 transition-transform duration-300">Blindagem Antifrizz</h3>
+                                </div>
+                                <iconify-icon icon="solar:arrow-right-up-linear" class="text-2xl text-[#8C9C90] group-hover:text-brand-accent transition-colors duration-300"></iconify-icon>
+                            </div>
+                            <div class="h-0 overflow-hidden group-hover:h-auto opacity-0 group-hover:opacity-100 transition-all duration-500 pl-12 lg:pl-14">
+                                <p class="text-sm text-[#A3B1A6] font-sans max-w-lg leading-relaxed mt-2 pb-2">Controle absoluto mesmo nos dias úmidos. O lipídio do abacate forma uma barreira que impede o fio de inchar ou perder sua forma original.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 04. SESSÃO DE AÇÃO (Video Fundo + Glow Box CTA) -->
+    <section id="acao" class="relative w-full min-h-screen flex items-center justify-center py-20 px-6 lg:px-12 overflow-hidden border-t border-brand-accent/20 bg-brand-dark">
+        
+        <video src="./assets/videos/VIDEO 2.0.mp4" autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover z-0 opacity-[0.85]"></video>
+        
+        <div class="absolute inset-0 bg-brand-dark/60 z-[1] backdrop-blur-[2px]"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/40 to-brand-green/80 z-[2]"></div>
+        
+        <div class="relative z-10 w-full max-w-lg mx-auto s4-reveal mt-12">
+            
+            <div class="group relative rounded-sm shadow-2xl">
+                
+                <div class="absolute -inset-3 bg-brand-accent/20 rounded-lg blur-2xl opacity-60 group-hover:opacity-100 transition duration-700 pointer-events-none"></div>
+                
+                <div class="absolute -inset-[2px] rounded-sm overflow-hidden pointer-events-none z-0 opacity-80 group-hover:opacity-100 transition-opacity duration-500">
+                    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300%] h-[300%] bg-[conic-gradient(from_0deg,transparent_0_300deg,#D4AF37_360deg)] animate-[spin_3s_linear_infinite]"></div>
+                </div>
+                
+                <div class="relative flex flex-col bg-[#0A0A0A]/95 backdrop-blur-3xl p-10 lg:p-14 rounded-sm border border-brand-accent/20 text-center z-10 shadow-[inset_0_0_20px_rgba(212,175,55,0.05)]">
+                    
+                    <span class="text-[10px] font-mono tracking-[0.3em] text-brand-accent uppercase mb-4 block animate-pulse">Garanta o seu</span>
+                    
+                    <h2 class="text-3xl lg:text-4xl font-display font-light text-white mb-4">
+                        O Ritual <span class="font-serif italic text-brand-accent">Aura</span>
+                    </h2>
+                    
+                    <p class="text-sm text-brand-gray font-sans mb-8 leading-relaxed">
+                        Eleve o seu cuidado capilar. Apenas algumas gotas para selar as cutículas, blindar contra a umidade e revelar o movimento perfeito.
+                    </p>
+                    
+                    <div class="flex items-center justify-center gap-4 mb-8">
+                        <span class="text-4xl font-display font-medium text-white">R$ 147</span>
+                        <span class="text-xs font-mono text-brand-gray line-through">R$ 197</span>
+                    </div>
+
+                    <button class="w-full relative px-8 py-5 bg-brand-light text-brand-dark font-sans text-xs tracking-[0.2em] uppercase overflow-hidden transition-all hover:shadow-[0_0_30px_rgba(212,175,55,0.3)] group flex justify-center items-center gap-3 rounded-sm hover:bg-brand-accent hover:text-white duration-500">
+                        <span class="relative z-10 font-bold">Adicionar à Sacola</span>
+                        <iconify-icon icon="ph:bag-light" class="text-xl relative z-10 group-hover:-translate-y-1 transition-transform"></iconify-icon>
+                        <div class="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent group-hover:animate-[shimmer_1.5s_infinite]"></div>
+                    </button>
+                    
+                    <p class="text-[9px] font-mono tracking-[0.1em] text-brand-gray uppercase mt-8 flex items-center justify-center gap-2">
+                        <iconify-icon icon="ph:shield-check-light" class="text-lg text-brand-accent"></iconify-icon>
+                        Pagamento 100% Seguro
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 05. FOOTER MINIMALISTA -->
+    <footer class="bg-brand-dark border-t border-white/5 pt-16 pb-8 px-6 lg:px-12 text-center relative z-20">
+        <div class="max-w-[1440px] mx-auto flex flex-col items-center">
+            <div class="text-2xl font-display font-medium tracking-widest uppercase text-white mb-8">Aura.</div>
+            <div class="flex gap-6 mb-12">
+                <a href="#" class="text-brand-gray hover:text-brand-accent transition-colors"><iconify-icon icon="ph:instagram-logo-light" class="text-2xl"></iconify-icon></a>
+                <a href="#" class="text-brand-gray hover:text-brand-accent transition-colors"><iconify-icon icon="ph:tiktok-logo-light" class="text-2xl"></iconify-icon></a>
+                <a href="#" class="text-brand-gray hover:text-brand-accent transition-colors"><iconify-icon icon="ph:envelope-simple-light" class="text-2xl"></iconify-icon></a>
+            </div>
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 text-[10px] font-mono tracking-[0.1em] uppercase text-brand-gray/50 w-full border-t border-white/5 pt-8">
+                <span>© 2026 Aura Premium Care. Todos os direitos reservados.</span>
+                <div class="hidden md:block w-1 h-1 bg-brand-gray/30 rounded-full"></div>
+                <a href="#" class="hover:text-brand-accent transition-colors">Termos de Uso</a>
+                <div class="hidden md:block w-1 h-1 bg-brand-gray/30 rounded-full"></div>
+                <a href="#" class="hover:text-brand-accent transition-colors">Política de Privacidade</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS MÁGICOS -->
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            gsap.registerPlugin(ScrollTrigger);
+
+            /* PROGRESS BAR SCROLL */
+            window.addEventListener('scroll', () => {
+                const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrolled = (winScroll / height) * 100;
+                document.getElementById("scroll-progress").style.width = scrolled + "%";
+            });
+
+            /* EFEITO 3D TILT NA IMAGEM DA FÓRMULA */
+            const tiltWrapper = document.querySelector('.tilt-wrapper');
+            const tiltImage = document.getElementById('tilt-image');
+            
+            if(tiltWrapper && tiltImage) {
+                tiltWrapper.addEventListener('mousemove', (e) => {
+                    const rect = tiltWrapper.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const tiltX = ((y - centerY) / centerY) * -5; // Força do tilt Vertical
+                    const tiltY = ((x - centerX) / centerX) * 5;  // Força do tilt Horizontal
+                    
+                    tiltImage.style.transform = `rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.02)`;
+                });
+                
+                tiltWrapper.addEventListener('mouseleave', () => {
+                    tiltImage.style.transform = `rotateX(0deg) rotateY(0deg) scale(1)`;
+                });
+            }
+
+            /* ANIMAÇÕES HERO (Com Parallax do Vídeo) */
+            const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+            tl.to("#hero-video", { scale: 1, duration: 2.5, ease: "power2.out" }, 0);
+            tl.fromTo("#header", { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 1.5 }, 0.5);
+            tl.fromTo(".word", { y: "110%", rotate: 2 }, { y: "0%", rotate: 0, opacity: 1, duration: 1.2, stagger: 0.15 }, 0.7);
+            tl.fromTo("#subheadline", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, 1.2);
+            tl.fromTo("#buttons", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 1 }, 1.4);
+            tl.fromTo(["#side-details", "#bottom-text"], { opacity: 0 }, { opacity: 1, duration: 1.5, stagger: 0.2 }, 1.6);
+
+            // Parallax Scrub no Vídeo da Hero
+            gsap.to("#video-wrapper", {
+                yPercent: 15,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "#hero-section",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: true
+                }
+            });
+
+            /* ANIMAÇÕES SESSÃO 2 */
+            const s2Tl = gsap.timeline({ scrollTrigger: { trigger: "#formula", start: "top 75%", toggleActions: "play none none reverse" } });
+            s2Tl.fromTo(".s2-fade", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", stagger: 0.2 });
+            s2Tl.to(".s2-title-line", { y: "0%", duration: 1.2, ease: "power4.out", stagger: 0.15 }, "-=0.8");
+            s2Tl.fromTo(".s2-card", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "back.out(1.2)", stagger: 0.2 }, "-=0.6");
+            s2Tl.fromTo(".s2-image-wrapper", { clipPath: "polygon(0 100%, 100% 100%, 100% 100%, 0 100%)" }, { clipPath: "polygon(0 0, 100% 0, 100% 100%, 0 100%)", duration: 1.5, ease: "power3.inOut" }, "-=1.5");
+            s2Tl.fromTo(".s2-badge", { y: 20, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.8, ease: "back.out(1.5)", stagger: 0.2 }, "-=0.5");
+            
+            // Parallax Imagem S2
+            gsap.to("#s2-img", { yPercent: 15, ease: "none", scrollTrigger: { trigger: "#formula", start: "top bottom", end: "bottom top", scrub: true }});
+
+            /* ANIMAÇÕES SESSÃO 3 */
+            const s3Tl = gsap.timeline({ scrollTrigger: { trigger: "#desejo", start: "top 75%", toggleActions: "play none none reverse" } });
+            s3Tl.fromTo(".s3-fade", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", stagger: 0.15 });
+            s3Tl.to(".s3-title-line", { y: "0%", duration: 1.2, ease: "power4.out", stagger: 0.15 }, "-=0.8");
+            s3Tl.fromTo(".s3-card", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "power3.out", stagger: 0.15 }, "-=0.8");
+
+            /* ANIMAÇÕES SESSÃO 4 */
+            gsap.fromTo(".s4-reveal",
+                { y: 50, opacity: 0, scale: 0.95 },
+                { y: 0, opacity: 1, scale: 1, duration: 1.5, ease: "power4.out", scrollTrigger: { trigger: "#acao", start: "top 80%", toggleActions: "play none none reverse" } }
+            );
+
+        });
+    </script>
+</body>
+</html>
